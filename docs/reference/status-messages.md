@@ -400,6 +400,8 @@ Received traps and informs go to the **Events** window, not to Status Messages.
 | `<instance> set outside its syntax (a manager's SET would be refused)` | You typed a value the object's definition does not allow (range, size, enumeration); it was stored anyway for testing. |
 | `one device per channel - the extra device is ignored` / `the pasted / imported device replaces the channel's device` | A slave channel holds one device. |
 | `an engine ID is 5..32 octets of hex` | The engine ID typed in the Access window is not valid. |
+| `<instance>: "<text>" does not follow the display hint "<hint>": <reason> (or write 0x<hex>)` | The object's type has a DISPLAY-HINT (a MAC address `1x:`, a DateAndTime, …) and the text you typed does not match it; nothing was stored. Type it as shown, or the octets as `0x` + hex. |
+| `<instance>: "<text>": <reason> (display hint "d-2")` | A number with implied decimals: type it as shown (`12.34`), with at most that many decimals. |
 
 ---
 

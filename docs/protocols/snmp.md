@@ -40,7 +40,8 @@ Ways to fill it:
   module's scalars, tables and notifications with check boxes; the selection is
   copied into the device with the types it uses.
 - **From MIB Library…** — the same dialog on a module already loaded in
-  **Tools › SNMP MIB Library** (pick it in the Module list); no file to open.
+  **Tools › SNMP MIB Library**: open the Module list and type part of the name to
+  filter it (Enter takes the first match); no file to open.
 - **Selecting rows** (Scalars tab, slave and master) — click, Ctrl+click,
   Shift+click, drag a box, Ctrl+A, Escape; Ctrl+C copies name / OID / value.
   **Select all**, **Clear** and **Delete selected** are above the table (the master
@@ -57,7 +58,10 @@ Ways to fill it:
   and **Import to device** adds their definitions and polls them. A tick on a branch
   covers everything under it (the rows below show ticked; a branch with only part
   ticked shows a mixed mark); unticking one row inside a ticked branch keeps the
-  rest ticked. **Tick all** / **Untick all** are above the tree. Also in the
+  rest ticked. **Tick all** / **Untick all** are above the tree. *Vendor subtree*
+  (or the Deep profile) also walks the enterprise subtree named by the device's
+  `sysObjectID`; when it names none (`0.0`, as a simulator may answer) all of
+  `1.3.6.1.4.1` is walked, within the budget. Also in the
   device's right-click menu. A device with no objects says so at the top of its
   Objects window.
 - **Import walk…** (master and slave) — an `snmpwalk` capture (`-On`, `-One` or the default
@@ -98,11 +102,37 @@ search by name or OID. It does not change a device by itself; it is used by:
 
 The window's *How the library is used* header says the same.
 
+**Add folder…** asks for a folder and loads every MIB in it and in its
+subfolders, down to three levels (the *subfolders* box of a folder turns the
+subfolders off; files deeper than three levels are neither loaded nor searched).
+
+The module list is a tree: **Built in**, **Loaded by hand**, then each folder with
+a node per subfolder. Every group folds; **Expand** / **Fold** above the list open
+or close all of them.
+
 To take a MIB out of the library, right-click its module in the module list ›
-**Remove from library**. A file loaded with **Load file…** is dropped; a file found
+**Remove from library**. Several at once: Ctrl+click and Shift+click (a range) or
+Ctrl+A select modules, then **Remove N** above the list, the **Delete** key, or
+right-click › *Remove N selected from library*. A file loaded with **Load file…** is dropped; a file found
 in one of your folders is left out of the library but stays on disk. The **Files**
 header lists both, with **Remove** and **Restore**. Removing a folder (its **x**)
-drops all of its modules. These settings are kept with the folders. No MIB file ships with SCADAScop; the core SMI modules every MIB
+drops all of its modules. These settings are kept with the folders.
+
+A module you did not ask for — one that came in only because another module
+imports it — sits under that module, grey, as `> NAME [folder/subfolder]` with the
+state *linked L1* (*L2* when a linked module imported it, and so on). Fold the
+module that imports it, or untick **linked**, to hide them. A linked module cannot
+be removed on its own: its tooltip and right-click menu name the modules that
+import it (**Select** jumps to them), and it leaves the library when they do.
+
+The loader is lenient with the defects common in vendor MIBs: a type or object used
+without being imported is taken from the module it is imported from elsewhere, or
+from the one loaded module that defines it (warning *missing-import*); a table entry
+whose SEQUENCE type is missing is still a table; enumeration labels that start with a
+digit or are quoted, `;` between labels and stray separators are accepted with a
+warning; a notification naming an undefined object keeps the others; files that are
+not MIBs (README, .tsv, .json …) in a folder are skipped. What is still an error is
+named in the module's messages. No MIB file ships with SCADAScop; the core SMI modules every MIB
 imports from (SNMPv2-SMI, SNMPv2-TC, SNMPv2-CONF, RFC1155-SMI, RFC-1212, RFC-1215)
 are built in, and so are fallbacks for RFC1213-MIB and HCNUM-TC (RFC 2856:
 `CounterBasedGauge64`, `ZeroBasedCounter64`), used when no file of that name is in
@@ -115,11 +145,27 @@ One channel is one UDP endpoint serving **one device**. The default port in the
 New Channel dialog is 1161: ports below 1024 need administrator rights, and
 Windows may already run its own SNMP service on 161.
 
-- **Values**: double-click a value to edit it (octet strings as text, or `0x` +
-  hex; enumerations from a list). Values written by a manager flash.
+- **Values**: double-click a value to edit it; Enter or clicking elsewhere keeps
+  the new value, Escape leaves it as it was. Octet strings are text, or `0x` + hex;
+  enumerations come from a list. A value whose type has a **DISPLAY-HINT** is shown
+  and typed the way the hint says (RFC 2579): a `PhysAddress` / `MacAddress` as
+  `00:11:22:aa:bb:cc`, a `DateAndTime` as `2026-11-28,10:5:3.0,-5:0`, an integer
+  with `d-2` as `12.34` — the agent serves the octets / number, not the text.
+  Values written by a manager flash. The *Access* column is what the agent
+  enforces: `sysContact`, `sysName` and `sysLocation` are writable by managers.
+- A value's **default** is its DEFVAL, else 0 when the syntax allows it, else the
+  allowed value nearest 0 (an `Integer32` is 0, not -2147483648). A DEFVAL outside
+  the object's own syntax (a vendor MIB defect) is ignored.
+- Every change — an edit, a simulation step, a manager's SET, a script — is served
+  at once; the channel never needs a restart for it. The *sysDescr (default)*
+  channel setting also updates `sysDescr.0` when it changes.
 - **Simulation**: per instance — Sine, Ramp, Random, Counter (counts up at a rate
   and wraps like Counter32 / Counter64), Toggle, Uptime — driven by the shell's
-  Simulation button and speed. `sysUpTime` always runs.
+  Simulation button and speed. `sysUpTime` always runs. Each instance has its own
+  random sequence (a selection set to Random does not move in lockstep); Sine and
+  Uptime step at most 10 times a second; `sysUpTime` and the `snmp` counters stay
+  live (*live* in the Sim column) and are never simulated. A simulated value that
+  drives *Notify on change* sends at most one notification a second.
 - **Access** window: the SNMP versions answered, the **communities** (read-only or
   read-write, each with an optional view), the **views** (subtrees included /
   excluded, with an optional mask; the most specific one decides) and the
@@ -157,8 +203,11 @@ the Report name, the error-status).
 
 - **Objects**: the same tabs as the slave, with live values, quality and age;
   poll groups set how often each object is read (scalars by GET, tables by
-  walking their columns). Right-click: Write value (SET), Read now, Add to chart,
-  Add to watch.
+  walking their columns). A value flashes when it changed since the last poll
+  (unchanged values stay quiet, whatever the poll rate). Values with a
+  DISPLAY-HINT are shown as the hint says, and *Write value (SET)* takes them in
+  that form (`00:11:22:aa:bb:cc`, `12.34`; `0x` + hex is always accepted).
+  Right-click: Write value (SET), Read now, Add to chart, Add to watch.
 - **Request** window: Get / GetNext / GetBulk / Set / Walk of typed OIDs or names
   — the tool's `snmpget`.
 - Polled values are on the shell's tag bus (`snmp:<channel>/<device>/o/<OID>`):

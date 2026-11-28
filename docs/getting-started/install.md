@@ -7,7 +7,6 @@ for your system:
 | File | For |
 |---|---|
 | `<Tool>-<version>-win64.zip` | Windows 10 / 11, 64-bit — the normal build |
-| `<Tool>-<version>-win7.zip` | Windows 7 SP1 (also runs on later Windows) |
 | `<Tool>-<version>-linux-x86_64.tar.gz` | Linux desktops, 64-bit — see [Running on Linux](linux.md) |
 
 ## Download
@@ -19,8 +18,9 @@ get the whole suite in one shell.
 
 ## Requirements
 
-- Windows 10 or later, 64-bit (`win64`), or Windows 7 SP1 with a GPU driver
-  that provides OpenGL 3 — or CPU rendering — for the `win7` build.
+- Windows 10 or later, 64-bit (`win64`). Windows 7 is no longer supported: the
+  last releases with a `win7` build are SCADAScop 2.0 and the standalone tools of
+  the final round.
 - A serial port / USB-serial adapter for RTU links, or a network connection for
   TCP links. No driver is installed by the tools themselves.
 

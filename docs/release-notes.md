@@ -15,17 +15,47 @@ under [github.com/CommunicationTools](https://github.com/CommunicationTools). Us
 | DNPScop Slave | 2.9 |
 | IEC104Scop Master / Slave | 1.9 / 1.8 |
 | IEC101Scop Master / Slave | 1.9 / 1.10 |
-| SCADAScop | 3.0 |
+| SCADAScop | 3.0.1 |
 | scopctl | 0.4 |
 
-Each tool is published in three builds — **Windows 10 / 11** (`win64`),
-**Windows 7 SP1** (`win7`) and **Linux x86_64** (`linux-x86_64`); see
+Releases are published in two builds — **Windows 10 / 11** (`win64`) and
+**Linux x86_64** (`linux-x86_64`); Windows 7 is no longer supported. See
 [Install](getting-started/install.md) and [Running on Linux](getting-started/linux.md).
 
 !!! note "The standalone tools are frozen"
     New features are developed in **SCADAScop**, which contains every tool; the
     standalone tools remain available and receive fixes (DNPScop Slave 2.9 is
     such an upload: a feature of the shared DNP3 core).
+
+## SCADAScop 3.0.1
+
+Fixes and improvements to the SNMP tools of 3.0, after their first field test.
+
+- **SNMP MIB Library — Add folder…** picks a folder (no more picking a file in
+  it) and loads every MIB in it and in its subfolders, 3 levels deep.
+- **Module tree**: built-in modules, modules loaded by hand, and each folder with
+  its subfolders, all foldable. A module loaded only because another imports it
+  sits under that module, grey, with its level (*linked L1*, *L2* …) and the
+  folder it came from; **Fold** and the **linked** checkbox hide them.
+- **Remove several modules at once**: Ctrl / Shift + click, then **Remove N**,
+  the Delete key or right-click.
+- **Vendor MIBs load**: the common defects (types used without IMPORTS, missing
+  SEQUENCE types, digit or quoted enumeration labels, stray separators, undefined
+  notification objects, non-MIB files in a folder) are tolerated with warnings —
+  tested on 526 modules from 41 vendors, every object with a known type.
+- **DISPLAY-HINT** (RFC 2579): MAC addresses, DateAndTime, `d-2` decimals … are
+  shown and edited as the hint says, on the slave and in the master's SET.
+- **Fixes from the first field tests**: a slave value edit is kept when you click
+  away; `sysContact` / `sysName` / `sysLocation` stay writable after a workspace
+  is reopened; the *sysDescr* setting applies without a restart; Random simulation
+  differs per object; fast simulations and fast polls no longer make rows blink or
+  the window stall; `Integer32` objects default to 0; Device Discovery finds vendor
+  objects when `sysObjectID` is `0.0`; the module list of *From MIB Library* can be
+  filtered.
+- **Refresh rate 20 per second by default** (View › Rendering › Refresh rate):
+  much less CPU with software rendering. A value you set before is kept.
+- **Windows 7 is no longer supported** (since 3.0): releases are built for
+  Windows 10 / 11 and Linux.
 
 ## SCADAScop 3.0
 
@@ -61,7 +91,8 @@ Each tool is published in three builds — **Windows 10 / 11** (`win64`),
 - **HCNUM-TC built in** (RFC 2856): MIBs using `CounterBasedGauge64` /
   `ZeroBasedCounter64` load without that file.
 - **Tools › SNMP MIB Library**: your MIB folders, the modules found and an OID
-  browser. No MIB files ship with the tool.
+  browser. No MIB files ship with the tool. Modules loaded only because another
+  imports them show grey and *linked*, with the modules that need them.
 
 ## SCADAScop 2.1 / DNPScop Slave 2.9
 
