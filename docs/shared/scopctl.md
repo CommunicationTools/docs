@@ -238,6 +238,8 @@ scopctl run faulty-rtu.scop --keep-going --json > result.json
 echo status | scopctl run -                 commands from standard input
 ```
 
+![`scopctl run smoke.scop` against the feeder demo: every command with its line number and result, then the summary and the exit code](../assets/screenshots/scopctl-run.png)
+
 **Exit codes**: 0 done, 1 bad command line, 2 cannot reach SCADAScop, 3 token
 refused or monitoring-only, 4 no such group / channel / instance, 5 unexpected
 answer, 6 `wait` timed out, 7 `assert` failed. With several instances the worst
