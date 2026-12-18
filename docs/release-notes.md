@@ -15,7 +15,7 @@ under [github.com/CommunicationTools](https://github.com/CommunicationTools). Us
 | DNPScop Slave | 2.9 |
 | IEC104Scop Master / Slave | 1.9 / 1.8 |
 | IEC101Scop Master / Slave | 1.9 / 1.10 |
-| SCADAScop | 3.0.1 |
+| SCADAScop | 3.1 |
 | scopctl | 0.4 |
 
 Releases are published in two builds — **Windows 10 / 11** (`win64`) and
@@ -26,6 +26,48 @@ Releases are published in two builds — **Windows 10 / 11** (`win64`) and
     New features are developed in **SCADAScop**, which contains every tool; the
     standalone tools remain available and receive fixes (DNPScop Slave 2.9 is
     such an upload: a feature of the shared DNP3 core).
+
+## SCADAScop 3.1
+
+- **Change address** (DNP3, IEC 104 and IEC 101 — slaves and masters): right-click
+  a point › **Change address…**, or select several rows and use **Change address…**
+  on the selection bar. The first row in screen order gets the address you enter,
+  each next one +1. If an address is already taken (by a point that does not move)
+  or out of range, nothing changes and the dialog says which address clashes.
+  Glue logic, linked IOAs, simulation, queued events, tags, the Watch window and
+  charts follow the point. On a master the map row moves; the values shown are
+  the ones received for the new address.
+- **Point Detail** (DNP3 / IEC 104 / IEC 101 slaves): the index / IOA field with a
+  **Set** button re-addresses the point; the dialog stays on it.
+- **DNP3 Slave — Internal Indications (IIN)** tab in RTU Settings: choose whether
+  IIN1.7 (device restart) and IIN1.4 (need time) are set at start-up. Starting a
+  channel or enabling an RTU counts as start-up.
+- **DNP3 Slave — Allow the master to write 0 to IIN1.4** (Time and restart tab,
+  off by default): accept the write without a parameter error, and either clear
+  IIN1.4 or keep it until a time sync.
+- **DNP3 Master — Inspect › Internal indications**: write any IIN bit
+  (IIN1.0 … IIN2.7) with 0 or 1, and Clear restart (IIN1.7 = 0).
+- **DNP3 Internal Indications tab** (master and slave): each bit with its number
+  on the left (`IIN1.4`) and a checkbox; read only on the master.
+- **DNP3 Slave — event buffers**: **Clear all buffers** / **Clear** in the Event
+  Buffers window, and an RTU option to clear the buffers when the RTU stops.
+- **Quit dialog always in sight**: closing SCADAScop from the Windows taskbar
+  brings it to the front with the question visible; with *Windows outside the
+  main window* on, the question is a window of its own on top. Escape cancels.
+  With another dialog open (New Channel, RTU Settings, …) the question now
+  appears too, and Cancel returns to that dialog with its values.
+- **DNP3 Master fix**: the automatic clear restart (WRITE g80, IIN1.7) and time
+  sync (IIN1.4) could be sent twice when another poll was already waiting to go
+  out; each automatic reaction now waits for the answer to its own request.
+- **DNP3 Master fix**: with data-link confirms on, Reset Link was sent twice at
+  start-up; the master's own Reset Link now counts for the link layer.
+
+## SCADAScop 3.0.2
+
+- **SNMP Slave — Ignore request ID** (Channel Settings): for managers that never
+  change the request ID. Such a manager used to get the first answer again for
+  150 s (taken as retransmissions), so the values seemed frozen; with the option
+  ticked every request gets the current values.
 
 ## SCADAScop 3.0.1
 

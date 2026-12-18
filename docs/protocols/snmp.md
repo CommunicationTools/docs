@@ -159,6 +159,15 @@ Windows may already run its own SNMP service on 161.
 - Every change — an edit, a simulation step, a manager's SET, a script — is served
   at once; the channel never needs a restart for it. The *sysDescr (default)*
   channel setting also updates `sysDescr.0` when it changes.
+- **Repeated request IDs**: a request that repeats an earlier one exactly (same
+  manager address and port, same request ID and bytes, within 150 s) is taken as a
+  retransmission and gets the first answer again, so a SET is not applied twice.
+  Some managers never change the request ID: they would keep receiving that first
+  answer, with old values. For them, tick **Ignore request ID (always answer with
+  current values)** in the channel's *Channel Settings* — every request is then
+  answered afresh (a repeated SET is applied again). It takes effect at once,
+  without a restart. In the Communication Monitor such a manager shows the same
+  *Request ID* on every request.
 - **Simulation**: per instance — Sine, Ramp, Random, Counter (counts up at a rate
   and wraps like Counter32 / Counter64), Toggle, Uptime — driven by the shell's
   Simulation button and speed. `sysUpTime` always runs. Each instance has its own

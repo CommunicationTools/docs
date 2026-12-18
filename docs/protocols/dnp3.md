@@ -68,6 +68,12 @@ inline — a bench for poking an outstation. Each row has a **Send** button.
       or **List** of indices.
 - **Time** — Write Time v1 (g50v1), Write Time v3 (LAN: record + write g50v3), a
   standalone Record Current Time, and Read Time.
+- **Internal indications** — **Write IIN (g80v1)**: pick any of the 16 bits
+  (`IIN1.0` … `IIN2.7`, with their names) and the value **0** or **1**, then
+  **Send**. IEEE 1815 lets a master write only IIN1.7 = 0; the other bits and
+  the value 1 are offered for testing (a conforming outstation answers them with
+  a parameter error, IIN2.2). **Clear restart (IIN1.7 = 0)** sends the standard
+  write in one click.
 - **Assign class** — per static group, a single-class radio (0/1/2/3) and
   All/Range.
 
@@ -103,6 +109,12 @@ Direct-Operate or Select-before-Operate. See
 The Master can react to the outstation's IIN bits: clear a reported restart
 (IIN1.7 → WRITE g80), sync the clock on IIN1.4, re-poll on buffer overflow
 (IIN2.3), and so on. These are per-outstation settings.
+
+Each reaction sends its request once and waits for the answer to that request
+(or its timeout) before it looks at the IIN bits again: a poll that was already
+waiting to go out may still report the bit, and does not trigger a second write.
+If the outstation still reports the bit in the answer to the write itself, the
+Master reacts again.
 
 ### Quality flags
 
@@ -181,7 +193,55 @@ next poll with the class IIN bit set, as before.
 
 The point window has an **Internal Indications** tab where you view and manually
 set the IIN bits, per master/buffer slot — useful for making a master handle a
-restart, need-time, or buffer-overflow indication.
+restart, need-time, or buffer-overflow indication. Each row shows the bit number
+on the left (`IIN1.4`) and a checkbox with the bit name; the class bits
+(IIN1.1 – IIN1.3) follow the event buffers and cannot be ticked. The DNP3
+Master's point window has the same tab, with the same rows, showing the last IIN
+received from the outstation: there the checkboxes are read only and a set bit's
+name is drawn in amber.
+
+### IIN settings (RTU Settings)
+
+RTU **Settings…** has an **Internal Indications (IIN)** tab (the third tab) that
+sets how the RTU handles its IIN bits:
+
+- **Allow the master to write 0 to IIN1.4** — off by default (also on the
+  *Time and restart* tab, directly below *Need time at start-up*). IIN1.4 (need
+  time) is read only in IEEE 1815: off, a WRITE g80v1 of index 4 is answered with
+  a parameter error (IIN2.2). On, a write of 0 to index 4 is accepted without
+  the error, and the combo beside the option says what it does: **Clear IIN1.4**
+  (the bit clears; the clock is not counted as synced) or **Keep IIN1.4 until a
+  time sync** (the bit stays until the master writes the time, g50). A written 1,
+  or any index other than 4 and 7, is always a parameter error and changes
+  nothing. IIN1.7 = 0 is always accepted.
+- **Device restart at start-up (IIN1.7)** — on by default (also on the *Time and
+  restart* tab).
+- **Need time at start-up (IIN1.4)** — the same option as on the *Time and
+  restart* tab, with its sync period.
+- **Open Internal Indications…** shows the live bits of each master.
+
+Opening a workspace, starting the channel and enabling the RTU are start-ups.
+COLD and WARM restart always set IIN1.7.
+
+### Event buffers
+
+Right-click a channel → **Event Buffers…** shows each RTU's queued events, per
+master. **Clear all buffers** (under the RTU heading) and **Clear** (on each
+master) drop the queued events at once — the unsolicited and confirm state is
+kept. RTU **Settings… → Unsolicited and Event buffer → Clear the event buffers
+when the RTU stops** (off by default) drops them whenever the channel is stopped
+or the RTU is disabled.
+
+### Changing a point's index
+
+Right-click a point → **Change address…**, or select several rows and use
+**Change address…** on the selection bar. The first row in screen order gets the
+index you enter, the next ones follow (+1 each). If an index is already used by a
+point that does not move, nothing changes and the dialog says which one. Glue
+logic, simulation, queued events, tags, Watch rows and charts follow the point.
+In **Point Detail** the index field has a **Set** button that does the same for
+one point. The DNP3 Master's point map offers **Change address…** too (the row
+then shows what the outstation reports at the new index).
 
 ### Communication Tests window
 
