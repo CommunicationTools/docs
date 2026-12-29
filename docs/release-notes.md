@@ -15,8 +15,8 @@ under [github.com/CommunicationTools](https://github.com/CommunicationTools). Us
 | DNPScop Slave | 2.9 |
 | IEC104Scop Master / Slave | 1.9 / 1.8 |
 | IEC101Scop Master / Slave | 1.9 / 1.10 |
-| SCADAScop | 3.1 |
-| scopctl | 0.4 |
+| SCADAScop | 3.1.1 |
+| scopctl | 0.5 |
 
 Releases are published in two builds — **Windows 10 / 11** (`win64`) and
 **Linux x86_64** (`linux-x86_64`); Windows 7 is no longer supported. See
@@ -26,6 +26,19 @@ Releases are published in two builds — **Windows 10 / 11** (`win64`) and
     New features are developed in **SCADAScop**, which contains every tool; the
     standalone tools remain available and receive fixes (DNPScop Slave 2.9 is
     such an upload: a feature of the shared DNP3 core).
+
+## SCADAScop 3.1.1
+
+- **Fix (Windows) — one program per TCP port**: two SCADAScop, or SCADAScop and
+  another program, could listen on the same port without an error, and a master
+  reached either of them. The second one now reports `TCP port 502 is already in
+  use by another program or channel`. This covers slave channels and the web
+  interface.
+- **Communication Monitor**: less work per screen update with a full buffer and
+  a filter.
+- **scopctl 0.5**: `shutdown` no longer waits 15 seconds for an instance that
+  refuses, and on Windows an instance on the same computer that is not running
+  is reported at once instead of after 2 seconds.
 
 ## SCADAScop 3.1
 

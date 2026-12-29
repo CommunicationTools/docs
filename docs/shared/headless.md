@@ -28,7 +28,7 @@ Useful switches (GUI and headless unless noted):
 
 Pressing **Ctrl+C**, closing the console, or reaching `--run` stops the channels
 in order (masters → P2P → slaves) and exits. If `--web` is given but the port is
-busy, the process exits with code 3.
+busy, for example because another SCADAScop has it, the process exits with code 3.
 
 Headless mode also keeps memory flat: the per-channel display logs that only a
 window would show are skipped, so a long-running headless process stays lean.

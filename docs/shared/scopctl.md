@@ -269,7 +269,7 @@ far   = http://10.0.0.5:8080/?token=abcd        # attach only
   does; `down` ends them through the web API. `exe =` says where SCADAScop is
   (else `SCADASCOP_EXE`, else beside scopctl, else the PATH).
 - `shutdown` ends any *headless* instance addressed; a SCADAScop with a window
-  refuses and is reported, never killed.
+  refuses and is reported at once, never killed.
 
 ```
 scopctl -F plant.fleet up

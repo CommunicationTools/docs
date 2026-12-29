@@ -43,7 +43,7 @@ as `<channel> - …`.
 | `<peer>: reconnecting in <ms> ms (attempt <n>)` | **Auto-reconnect** is on and the link is down; the next attempt is scheduled with the back-off shown (doubling from the minimum up to the maximum you configured). |
 | `<peer>: connection re-established` | The auto-reconnect succeeded after at least one earlier connection. Masters restart their start-up sequence; IEC 104 starts from a fresh APCI link (sequence numbers, windows). |
 | `Started <host>:<port>` / `listening on <peer>` | A slave channel is listening. |
-| `Start failed: <reason>` / `start failed - <reason>` | The slave could not listen. Serial reasons add a hint: `(the port is probably open in another program)` or `(no such port)`; TCP reasons are the OS text (`address already in use`, …). |
+| `Start failed: <reason>` / `start failed - <reason>` | The slave could not listen. Serial reasons add a hint: `(the port is probably open in another program)` or `(no such port)`; a TCP port that is taken reads `TCP port 502 is already in use by another program or channel`; other TCP reasons are the system's own text. |
 | `master connected <peer>` / `master disconnected <peer>` | On a slave: a master opened / closed a connection. The slaves accept several masters at once; one line per master. |
 
 ### Local interface (TCP / UDP)
